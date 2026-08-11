@@ -61,7 +61,7 @@ plugins:
     - https://raw.githubusercontent.com/woyin/CPAProvider/main/registry.json
 ```
 
-The initial `v0.1.0` release package is for **macOS ARM64**. It installs as `cpa-provider.dylib` and works with CPA v7.2.128. Linux and other platform packages will be published in later releases.
+Releases ship native packages for **Linux x64**, **Windows x64**, **Intel macOS x64**, and **Apple Silicon macOS ARM64**. CPA selects the package matching its own operating system and architecture. Each ZIP contains exactly the platform's `cpa-provider` dynamic library and is verified against the release `checksums.txt` before installation.
 
 ## Build and test
 

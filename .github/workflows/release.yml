@@ -1,0 +1,113 @@
+name: Release CPA plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing or new semver tag to publish (for example v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+jobs:
+  build-unix:
+    name: ${{ matrix.goos }}-${{ matrix.goarch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            goos: linux
+            goarch: amd64
+            extension: so
+          - runner: macos-13
+            goos: darwin
+            goarch: amd64
+            extension: dylib
+          - runner: macos-14
+            goos: darwin
+            goarch: arm64
+            extension: dylib
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.0"
+          cache: true
+      - name: Test and build native plugin
+        shell: bash
+        run: |
+          set -euo pipefail
+          go test ./...
+          mkdir -p dist
+          go build -buildmode=c-shared -o "dist/cpa-provider.${{ matrix.extension }}" .
+          version="${RELEASE_TAG#v}"
+          (
+            cd dist
+            zip -j "../cpa-provider_${version}_${{ matrix.goos }}_${{ matrix.goarch }}.zip" "cpa-provider.${{ matrix.extension }}"
+          )
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: cpa-provider_*.zip
+          if-no-files-found: error
+
+  build-windows:
+    name: windows-amd64
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.0"
+          cache: true
+      - name: Test and build native plugin
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          go test ./...
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          go build -buildmode=c-shared -o dist/cpa-provider.dll .
+          $version = $env:RELEASE_TAG.TrimStart('v')
+          Compress-Archive -Path dist/cpa-provider.dll -DestinationPath "cpa-provider_${version}_windows_amd64.zip" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-windows-amd64
+          path: cpa-provider_*.zip
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub release
+    needs: [build-unix, build-windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: archive-*
+          merge-multiple: true
+          path: release-assets
+      - name: Create checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-assets
+          sha256sum cpa-provider_*.zip > checksums.txt
+      - name: Create or update release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "CPA Provider Extensions $RELEASE_TAG" --generate-notes
+          fi
+          gh release upload "$RELEASE_TAG" release-assets/cpa-provider_*.zip release-assets/checksums.txt --repo "$GITHUB_REPOSITORY" --clobber
