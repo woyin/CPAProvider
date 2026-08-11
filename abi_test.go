@@ -80,6 +80,38 @@ func TestCountTokensReturnsExecutorPayload(t *testing.T) {
 	}
 }
 
+func TestPluginRegistrationLeavesHostEnabledControlToCPA(t *testing.T) {
+	for _, field := range pluginRegistration().Metadata.ConfigFields {
+		if field.Name == "enabled" || field.Name == "priority" {
+			t.Fatalf("host-owned field %q must not be declared by the plugin", field.Name)
+		}
+	}
+}
+
+func TestModelRouterDeclinesUnsupportedFormats(t *testing.T) {
+	currentConfig.Store(pluginConfig{Enabled: true, Combos: map[string]comboConfig{
+		"coding": {Members: []string{"cline-pass/glm-5.2"}},
+	}})
+	raw, err := routeModel(mustJSON(t, map[string]any{
+		"RequestedModel": "combo/coding",
+		"SourceFormat":   "responses",
+	}))
+	if err != nil {
+		t.Fatalf("routeModel error = %v", err)
+	}
+	var outer envelope
+	if err := json.Unmarshal(raw, &outer); err != nil {
+		t.Fatalf("decode envelope: %v", err)
+	}
+	var route pluginRouteResponse
+	if err := json.Unmarshal(outer.Result, &route); err != nil {
+		t.Fatalf("decode route response: %v", err)
+	}
+	if route.Handled {
+		t.Fatalf("unsupported responses format was handled: %#v", route)
+	}
+}
+
 type pluginRouteResponse struct {
 	Handled    bool   `json:"Handled"`
 	TargetKind string `json:"TargetKind"`

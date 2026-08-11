@@ -247,7 +247,6 @@ func pluginRegistration() registration {
 			Author:           "CPAProvider contributors",
 			GitHubRepository: "https://github.com/woyin/CPAProvider",
 			ConfigFields: []pluginapi.ConfigField{
-				{Name: "enabled", Type: pluginapi.ConfigFieldTypeBoolean, Description: "Enable the bundled adapters and Combo router."},
 				{Name: "clinepass", Type: pluginapi.ConfigFieldTypeObject, Description: "ClinePass API-key pool."},
 				{Name: "command_code", Type: pluginapi.ConfigFieldTypeObject, Description: "Command Code API-key pool."},
 				{Name: "opencode_go", Type: pluginapi.ConfigFieldTypeObject, Description: "OpenCode Go API-key pool."},

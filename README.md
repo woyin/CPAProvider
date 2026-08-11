@@ -63,6 +63,8 @@ plugins:
 
 Releases ship native packages for **Linux x64**, **Windows x64**, **Intel macOS x64**, and **Apple Silicon macOS ARM64**. CPA selects the package matching its own operating system and architecture. Each ZIP contains exactly the platform's `cpa-provider` dynamic library and is verified against the release `checksums.txt` before installation.
 
+For a manual installation, unpack the matching release ZIP below CPA's configured `plugins.dir`, ideally into its platform directory: `plugins/linux/amd64/`, `plugins/windows/amd64/`, `plugins/darwin/amd64/`, or `plugins/darwin/arm64/`. CPA also accepts the library directly in `plugins.dir`.
+
 ## Build and test
 
 The plugin must be built with a Go toolchain compatible with the CPA binary. The checked-in module targets Go 1.26 and CPA v7.2.128.
