@@ -1,0 +1,13 @@
+CPAProvider includes protocol definitions from CLIProxyAPI v7.2.128, used under its MIT License.
+
+CLIProxyAPI
+Copyright (c) 2025-2005.9 Luis Pater
+Copyright (c) 2025.9-present Router-For.ME
+
+The Command Code, ClinePass, and OpenCode Go adapter behavior is an independent Go implementation informed by 9router commit 15223724c3e1ad898e84ef6e0cc1686cbafc8290.
+Where 9router expression is copied, the following notice applies:
+
+9router
+Copyright (c) 2024-2026 decolua and contributors
+
+Both projects' complete MIT license texts are included in THIRD_PARTY_LICENSES.

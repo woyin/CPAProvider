@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "plugins": [
+    {
+      "id": "cpa-provider",
+      "name": "CPA Provider Extensions",
+      "description": "Combo routing plus ClinePass, Command Code, and OpenCode Go providers.",
+      "author": "woyin",
+      "repository": "https://github.com/woyin/CPAProvider",
+      "homepage": "https://github.com/woyin/CPAProvider",
+      "license": "MIT",
+      "tags": [
+        "provider",
+        "combo",
+        "clinepass",
+        "command-code",
+        "opencode-go"
+      ],
+      "install": {
+        "type": "github-release"
+      }
+    }
+  ]
+}

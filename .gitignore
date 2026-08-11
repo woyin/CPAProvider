@@ -1,0 +1,11 @@
+# Native plugin build outputs
+*.dylib
+*.so
+*.dll
+*.h
+dist/
+
+# Local agent configuration supplied by the workspace
+.agents/
+.claude/
+skills-lock.json
