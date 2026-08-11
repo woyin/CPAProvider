@@ -3,7 +3,7 @@
   "plugins": [
     {
       "id": "cpa-provider",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "name": "CPA Provider Extensions",
       "description": "Combo routing plus ClinePass, Command Code, and OpenCode Go providers.",
       "author": "woyin",

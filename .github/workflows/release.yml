@@ -29,14 +29,16 @@ jobs:
             goos: linux
             goarch: amd64
             extension: so
-          - runner: macos-13
-            goos: darwin
-            goarch: amd64
-            extension: dylib
           - runner: macos-14
             goos: darwin
             goarch: arm64
             extension: dylib
+            cc: clang
+          - runner: macos-14
+            goos: darwin
+            goarch: amd64
+            extension: dylib
+            cc: clang -target x86_64-apple-darwin
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -49,7 +51,11 @@ jobs:
           set -euo pipefail
           go test ./...
           mkdir -p dist
-          go build -buildmode=c-shared -o "dist/cpa-provider.${{ matrix.extension }}" .
+          compiler="${{ matrix.cc }}"
+          if [[ -n "$compiler" ]]; then
+            export CC="$compiler"
+          fi
+          GOOS="${{ matrix.goos }}" GOARCH="${{ matrix.goarch }}" CGO_ENABLED=1 go build -buildmode=c-shared -o "dist/cpa-provider.${{ matrix.extension }}" .
           version="${RELEASE_TAG#v}"
           (
             cd dist
